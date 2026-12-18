@@ -1,0 +1,32 @@
+RewriteEngine On
+RewriteBase /
+
+# 1. PREVENT 301/302 REDIRECTS FOR EXTERNAL WEBHOOKS
+RewriteCond %{REQUEST_URI} /bachs_webhook\.php [NC]
+RewriteRule .* - [L]
+
+# 2. SYSTEM ENDPOINTS BYPASS
+RewriteCond %{REQUEST_URI} !/firebase-messaging-sw\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/includes/save-token\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/includes/pwa_banner\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/manifest\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/offline\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/includes/ajax_actions\.php$ 
+RewriteCond %{REQUEST_URI} !/keep-alive\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/eva/chat\.php$ [NC]
+RewriteCond %{REQUEST_URI} !^/eva/admin/ [NC]
+
+# 3. REDIRECT /index or /index.php TO ROOT (/)
+RewriteCond %{THE_REQUEST} ^.*/index(\.php)?\s [NC]
+RewriteRule ^index(\.php)?$ / [R=301,L]
+
+# 4. MAP NEWS SLUGS
+RewriteRule ^news/([^/]+)/?$ article-read.php?slug=$1 [L,QSA]
+
+# 5. REMOVE .PHP EXTENSION INTERNALLY (Clean URLs with zero redirect loops)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+Options -Indexes

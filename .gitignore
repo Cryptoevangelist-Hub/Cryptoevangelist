@@ -1,0 +1,4 @@
+db.php
+*.sql
+*.gz
+assets/images/courses/

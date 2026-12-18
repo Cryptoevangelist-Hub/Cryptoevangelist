@@ -1,0 +1,33 @@
+RewriteEngine On
+RewriteBase /
+
+# 1. Hide .php extensions (Prettify URLs)
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.php [NC]
+
+# --- WHITELIST: Do NOT redirect these specific files ---
+# Service Worker (Must load directly for browser security)
+RewriteCond %{REQUEST_URI} !/firebase-messaging-sw\.php$ [NC]
+# Token Saver (AJAX endpoint)
+RewriteCond %{REQUEST_URI} !/includes/save-token\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/includes/pwa_banner\.php$ [NC]
+# PWA Manifest (JSON config)
+RewriteCond %{REQUEST_URI} !/manifest\.php$ [NC]
+# Offline Page (Cached by Service Worker)
+RewriteCond %{REQUEST_URI} !/offline\.php$ [NC]
+RewriteCond %{REQUEST_URI} !/includes/ajax_actions\.php$ 
+RewriteCond %{REQUEST_URI} !/keep-alive\.php$ [NC]
+
+# -----------------------------------------------------
+
+RewriteRule ^ %1 [R=301,L]
+# 2. Map /news/article-slug to article-read.php?slug=article-slug
+RewriteRule ^news/([^/]+)/?$ article-read.php?slug=$1 [L,QSA]
+# --- REDIRECT /index or /index.php TO ROOT (/) ---
+RewriteCond %{THE_REQUEST} ^.*/index(\.php)?\s [NC]
+RewriteRule ^index(\.php)?$ / [R=301,L]
+# 3. Handle standard files (Prevent 404s on existing files)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([^\.]+)$ $1.php [NC,L]
+
+Options -Indexes
